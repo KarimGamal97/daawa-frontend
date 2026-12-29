@@ -1,18 +1,39 @@
 <template>
   <div class="na-root" :style="themeVars">
     <!-- ============ 1. COVER ============ -->
-    <section v-if="!opened" class="na-cover" @click="open">
-      <span class="na-frame" aria-hidden="true"></span>
-      <div class="na-seal"><span>{{ sealWord }}</span></div>
-      <div class="na-open">{{ t('openCta') }}</div>
-      <div class="na-brand">D A A W A</div>
-    </section>
+    <Transition name="na-cover-fade">
+      <section v-if="!opened" class="na-cover" @click="open">
+        <span class="na-frame" aria-hidden="true"></span>
+        <div class="na-seal"><span>{{ sealWord }}</span></div>
+        <div class="na-open">{{ t('openCta') }}</div>
+        <div class="na-brand">D A A W A</div>
+      </section>
+    </Transition>
 
     <!-- ============ INVITATION ============ -->
-    <template v-else>
+    <template v-if="opened">
+      <button
+        v-if="audioSrc"
+        type="button"
+        class="na-audio"
+        :aria-label="audioOn ? 'إيقاف الموسيقى' : 'تشغيل الموسيقى'"
+        @click="toggleAudio"
+      >
+        <svg v-if="audioOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M19 5a10 10 0 0 1 0 14" />
+        </svg>
+        <svg v-else viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+      </button>
+      <audio ref="audioEl" :src="audioSrc" loop preload="none"></audio>
       <!-- 2. HERO -->
-      <section class="na-hero">
-        <div class="na-arch">
+      <section class="na-hero na-enter">
+        <div class="na-arch na-anim-arch">
           <svg class="na-arch-outline" viewBox="0 0 350 430" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <clipPath :id="clipId" clipPathUnits="objectBoundingBox">
@@ -28,22 +49,22 @@
           </div>
         </div>
 
-        <div class="na-names">
+        <div class="na-names na-anim-names">
           <span class="na-name">{{ inv.groomName }}</span>
           <span class="na-wa">و</span>
           <span class="na-name">{{ inv.brideName }}</span>
         </div>
-        <div class="na-divider"><i></i><b></b><i></i></div>
-        <div v-if="inv.tagline" class="na-kicker">{{ inv.tagline }}</div>
+        <div class="na-divider na-anim-line"><i></i><b></b><i></i></div>
+        <div v-if="inv.tagline" class="na-kicker na-anim-kicker">{{ inv.tagline }}</div>
       </section>
 
       <!-- 3. VERSE -->
-      <section v-if="verse" class="na-verse">
+      <section v-if="verse" class="na-verse na-reveal">
         <p>{{ verse }}</p>
       </section>
 
       <!-- 4. DETAILS -->
-      <section class="na-details">
+      <section class="na-details na-reveal">
         <div class="na-row">
           <span class="na-k">{{ t('date') }}</span>
           <span class="na-v">{{ longDate }}<small v-if="hijriDate">{{ hijriDate }}</small></span>
@@ -59,7 +80,7 @@
       </section>
 
       <!-- 5. COUNTDOWN -->
-      <section v-if="remaining" class="na-count">
+      <section v-if="remaining" class="na-count na-reveal">
         <div class="na-lbl">{{ t('countdown') }}</div>
         <div class="na-grid">
           <div class="na-cell"><div class="na-num">{{ pad(remaining.days) }}</div><div class="na-u">{{ t('day') }}</div></div>
@@ -70,7 +91,7 @@
       </section>
 
       <!-- 6. STORY -->
-      <section v-if="inv.enableLoveStory && story.length" class="na-story">
+      <section v-if="inv.enableLoveStory && story.length" class="na-story na-reveal">
         <h3>{{ inv.loveStoryTitle || t('story') }}</h3>
         <div v-for="(m, i) in story" :key="i" class="na-item">
           <div class="na-d">{{ m.date }}</div>
@@ -80,7 +101,7 @@
       </section>
 
       <!-- 7. MAP -->
-      <section v-if="inv.venue" class="na-map">
+      <section v-if="inv.venue" class="na-map na-reveal">
         <div class="na-card">
           <div class="na-pin" aria-hidden="true"></div>
           <div class="na-vn">{{ inv.venue }}</div>
@@ -90,7 +111,7 @@
       </section>
 
       <!-- 8. RSVP -->
-      <section v-if="inv.enableRsvp !== false" class="na-rsvp">
+      <section v-if="inv.enableRsvp !== false" class="na-rsvp na-reveal">
         <h3>{{ t('rsvpTitle') }}</h3>
         <p class="na-sub">{{ t('rsvpSub') }}</p>
 
@@ -111,7 +132,7 @@
       </section>
 
       <!-- 9. FOOTER -->
-      <section class="na-foot">
+      <section class="na-foot na-reveal">
         <svg class="na-bq" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width=".9" opacity=".85" stroke-linecap="round" aria-hidden="true">
           <path d="M60 56 C59 44 58 34 57 26" />
           <path d="M57 26 C57 18 60 12 66 9 C68 17 64 23 57 26 Z" />
@@ -129,7 +150,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
 /* self-contained fonts so the template does not depend on the global head */
 useHead({
@@ -175,6 +196,49 @@ const themeVars = computed(() => ({
 }))
 
 const photo = computed(() => inv.value?.photoUrl || '')
+
+/* ---------- audio ---------- */
+const audioEl = ref<HTMLAudioElement | null>(null)
+const audioOn = ref(false)
+const audioSrc = computed(
+  () => props.template?.defaultAudioUrl || inv.value?.customMusicName || '',
+)
+
+const toggleAudio = async () => {
+  const el = audioEl.value
+  if (!el) return
+  try {
+    if (audioOn.value) {
+      el.pause()
+      audioOn.value = false
+    } else {
+      await el.play()
+      audioOn.value = true
+    }
+  } catch {
+    audioOn.value = false
+  }
+}
+
+/* ---------- scroll reveal ---------- */
+let io: IntersectionObserver | null = null
+
+const observeReveals = () => {
+  if (typeof window === 'undefined') return
+  io?.disconnect()
+  io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-in')
+          io?.unobserve(e.target)
+        }
+      }
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
+  )
+  document.querySelectorAll('.na-reveal').forEach((el) => io!.observe(el))
+}
 
 const sealWord = computed(() => (inv.value?.eventType === 'engagement' ? 'خطوبة' : 'دعوة'))
 
@@ -247,6 +311,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const open = () => {
   opened.value = true
   if (typeof window !== 'undefined') window.scrollTo({ top: 0 })
+  nextTick(() => {
+    observeReveals()
+    if (audioSrc.value) toggleAudio()
+  })
 }
 
 const send = () => {
@@ -263,6 +331,8 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   if (timer) clearInterval(timer)
+  io?.disconnect()
+  audioEl.value?.pause()
 })
 
 /* copy lives in one place so the template can be reused by any locale */
@@ -305,6 +375,40 @@ const t = (key: keyof (typeof copy)['ar']) => copy.ar[key]
 }
 .na-root * { box-sizing: border-box; }
 
+/* ---------- motion ---------- */
+.na-cover-fade-leave-active { transition: opacity .42s ease, transform .42s ease; }
+.na-cover-fade-leave-to { opacity: 0; transform: scale(1.03); }
+
+.na-cover .na-seal { animation: na-breathe 3.6s ease-in-out infinite; }
+.na-cover .na-open { animation: na-hint 2.6s ease-in-out infinite; }
+@keyframes na-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@keyframes na-hint { 0%,100% { opacity: .45; } 50% { opacity: .9; } }
+
+.na-anim-arch { animation: na-arch-in .95s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes na-arch-in { from { opacity: 0; transform: scale(.965); } to { opacity: 1; transform: none; } }
+
+.na-anim-names { animation: na-rise .9s cubic-bezier(.2,.7,.2,1) .18s both; }
+.na-anim-line { animation: na-fadein .8s ease .42s both; }
+.na-anim-kicker { animation: na-rise .8s cubic-bezier(.2,.7,.2,1) .5s both; }
+@keyframes na-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes na-fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.na-reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+.na-reveal.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .na-reveal, .na-anim-arch, .na-anim-names, .na-anim-line, .na-anim-kicker { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .na-cover .na-seal, .na-cover .na-open { animation: none; }
+}
+
+/* floating audio toggle */
+.na-audio {
+  position: fixed; inset-inline-end: 16px; bottom: 20px; z-index: 40;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(34,6,14,.55); backdrop-filter: blur(6px);
+  border: 1px solid rgba(197,160,89,.5); color: var(--na-gold);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+
 /* 1 cover */
 .na-cover {
   min-height: 100svh;
@@ -332,11 +436,22 @@ const t = (key: keyof (typeof copy)['ar']) => copy.ar[key]
 .na-photo { position: absolute; inset: 0; overflow: hidden; }
 .na-photo img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.82) contrast(1.02); }
 .na-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(34,6,14,.05) 0%, rgba(34,6,14,.45) 100%); }
-.na-photo-empty { width: 100%; height: 100%; background: linear-gradient(160deg, #4a1525, #22060e); }
+.na-photo-empty {
+  width: 100%; height: 100%;
+  background:
+    radial-gradient(120% 90% at 50% 10%, rgba(197,160,89,.16), transparent 60%),
+    linear-gradient(160deg, #4a1525, #22060e);
+  position: relative;
+}
+.na-photo-empty::after {
+  content: ''; position: absolute; inset: 22%;
+  border: 1px solid rgba(197,160,89,.22);
+  border-radius: 50% 50% 0 0 / 62% 62% 0 0;
+}
 .na-names { margin-top: 34px; line-height: 1.5; }
 .na-name { font-family: 'Amiri', serif; font-size: 52px; font-weight: 700; color: var(--na-ox); display: block; }
 .na-wa { font-family: 'Amiri', serif; font-size: 26px; color: var(--na-gold); display: block; margin: 2px 0 4px; }
-.na-kicker { margin-top: 22px; font-size: 11px; letter-spacing: 5px; color: var(--na-muted); }
+.na-kicker { margin-top: 22px; font-size: 11px; letter-spacing: 3px; color: #9A8878; font-weight: 400; }
 .na-divider { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 26px auto 0; width: 150px; }
 .na-divider i { height: 1px; background: var(--na-gold); flex: 1; opacity: .6; }
 .na-divider b { width: 5px; height: 5px; background: var(--na-gold); transform: rotate(45deg); }
