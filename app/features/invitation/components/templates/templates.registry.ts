@@ -1,5 +1,6 @@
 import type { Component } from 'vue'
 import UmmKulthumTemplate from './UmmKulthumTemplate.vue'
+import NobleArchTemplate from './NobleArchTemplate.vue'
 
 /**
  * Central Registry for Bespoke & Custom Client Templates.
@@ -7,6 +8,7 @@ import UmmKulthumTemplate from './UmmKulthumTemplate.vue'
  */
 export const CUSTOM_TEMPLATES_REGISTRY: Record<string, Component> = {
   'umm-kulthum': UmmKulthumTemplate,
+  'royal-night': NobleArchTemplate,
 }
 
 export const hasCustomTemplate = (templateId?: string): boolean => {
@@ -18,4 +20,3 @@ export const getCustomTemplateComponent = (templateId?: string): Component | nul
   if (!templateId) return null
   return CUSTOM_TEMPLATES_REGISTRY[templateId] || null
 }
-
